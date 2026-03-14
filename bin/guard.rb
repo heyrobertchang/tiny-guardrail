@@ -5,6 +5,7 @@ require_relative "../lib/guard"
 begin
   input = JSON.parse($stdin.read)
   decision = Guard.check(input)
+  Guard.log(input, decision)
 
   if decision[:action] == "allow"
     exit 0

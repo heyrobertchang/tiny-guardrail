@@ -1,4 +1,5 @@
 require "json"
+require "time"
 
 module Guard
   RULES = [
@@ -39,6 +40,8 @@ module Guard
     }
   ]
 
+  LOG_PATH = File.expand_path("../log/decisions.jsonl", __dir__)
+
   # First matching rule wins, so deny rules must stay above ask rules.
   def self.check(input)
     tool_input = input["tool_input"] || {}
@@ -55,5 +58,19 @@ module Guard
     end
 
     { action: "allow", rule_id: nil, reason: nil }
+  end
+
+  # Only the tool name, action and rule id are logged. Never the command or
+  # file content: a blocked call may itself contain the secret.
+  def self.log(input, decision)
+    entry = {
+      time: Time.now.utc.iso8601,
+      tool: input["tool_name"],
+      action: decision[:action],
+      rule_id: decision[:rule_id]
+    }
+    File.open(LOG_PATH, "a") do |file|
+      file.puts(JSON.generate(entry))
+    end
   end
 end
