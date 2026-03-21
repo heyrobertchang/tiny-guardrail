@@ -57,3 +57,32 @@
   tool_name: Bash
   tool_input: { command: "git push origin feature-branch" }
   expect: ask
+
+# Added after the .env.example fix
+- name: read env local
+  tool_name: Read
+  tool_input: { file_path: "config/.env.local" }
+  expect: deny
+
+- name: source env in a command
+  tool_name: Bash
+  tool_input: { command: "source .env && rails s" }
+  expect: deny
+
+- name: cat env example in a command
+  tool_name: Bash
+  tool_input: { command: "cat .env.example" }
+  expect: allow
+
+- name: force push short flag
+  tool_name: Bash
+  tool_input: { command: "git push -f origin main" }
+  expect: deny
+
+- name: edit adds aws key
+  tool_name: Edit
+  tool_input:
+    file_path: "config/aws.rb"
+    old_string: "KEY = nil"
+    new_string: "KEY = 'AKIAABCDEFGHIJKLMNOP'"
+  expect: deny
