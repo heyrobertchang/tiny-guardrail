@@ -20,7 +20,11 @@ module Guard
     {
       id: "block-secret-files",
       fields: ["file_path", "command"],
-      pattern: /(\.env\b|\.aws\/credentials|\.ssh\/|id_rsa)/,
+      # `\.env\b` also matched `.env.example` (the `\b` sits between `.env`
+      # and `.example`), which blocked a file agents need to read. Now `.env`
+      # must not be followed by a word char or a dot, except the real secret
+      # variants `.env.local` and `.env.production`.
+      pattern: /(\.env(\.local|\.production)?(?![\w.])|\.aws\/credentials|\.ssh\/|id_rsa)/,
       action: "deny",
       reason: "Access to secret files is blocked."
     },
